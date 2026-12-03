@@ -62,19 +62,20 @@
                 </div>
                 <div id="resultados-mo" class="list-group mt-1" style="display:none; max-height:200px; overflow-y:auto;"></div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body p-0 table-responsive">
                 <table class="table table-sm mb-0" id="tabla-mo">
                     <thead class="table-light">
                         <tr>
+                            <th style="width:28px"></th>
                             <th>Descripción</th>
                             <th style="width:160px" class="text-end">Precio</th>
-                            <th style="width:40px"></th>
+                            <th style="width:96px"></th>
                         </tr>
                     </thead>
                     <tbody id="body-mo"></tbody>
                     <tfoot>
                         <tr class="table-light">
-                            <td class="text-end fw-bold">Subtotal MO</td>
+                            <td colspan="2" class="text-end fw-bold">Subtotal MO</td>
                             <td class="text-end fw-bold" id="subtotal-mo-display">$ 0</td>
                             <td></td>
                         </tr>
@@ -102,21 +103,22 @@
                 </div>
                 <div id="resultados-rto" class="list-group mt-1" style="display:none; max-height:200px; overflow-y:auto;"></div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body p-0 table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th style="width:28px"></th>
                             <th>Descripción</th>
                             <th style="width:80px" class="text-end">Unidades</th>
                             <th style="width:130px" class="text-end">P. Unitario</th>
                             <th style="width:130px" class="text-end">Total</th>
-                            <th style="width:40px"></th>
+                            <th style="width:96px"></th>
                         </tr>
                     </thead>
                     <tbody id="body-rto"></tbody>
                     <tfoot>
                         <tr class="table-light">
-                            <td colspan="3" class="text-end fw-bold">Subtotal Repuestos</td>
+                            <td colspan="4" class="text-end fw-bold">Subtotal Repuestos</td>
                             <td class="text-end fw-bold" id="subtotal-rto-display">$ 0</td>
                             <td></td>
                         </tr>
@@ -138,22 +140,23 @@
                 </div>
                 <div id="resultados-ins" class="list-group mt-1" style="display:none; max-height:200px; overflow-y:auto;"></div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body p-0 table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th style="width:28px"></th>
                             <th>Descripción</th>
                             <th style="width:80px" class="text-end">Cantidad</th>
                             <th style="width:80px" class="text-center">Unidad</th>
                             <th style="width:130px" class="text-end">P. Venta</th>
                             <th style="width:130px" class="text-end">Total</th>
-                            <th style="width:40px"></th>
+                            <th style="width:96px"></th>
                         </tr>
                     </thead>
                     <tbody id="body-ins"></tbody>
                     <tfoot>
                         <tr class="table-light">
-                            <td colspan="4" class="text-end fw-bold">Subtotal Insumos</td>
+                            <td colspan="5" class="text-end fw-bold">Subtotal Insumos</td>
                             <td class="text-end fw-bold" id="subtotal-ins-display">$ 0</td>
                             <td></td>
                         </tr>
@@ -299,6 +302,7 @@
 @endsection
 
 @push('scripts')
+@include('cotizaciones._reorden-items')
 <script>
 const TARIFA_HORA  = {{ $orden->empresaCliente->tarifa_hora }};
 const TIPO_CLIENTE = '{{ $orden->empresaCliente->tipo }}';
@@ -478,12 +482,14 @@ document.addEventListener('click', e => {
 // ── FILAS MO ──────────────────────────────────────────────────────────────────
 function agregarMO(desc = '', precio = 0, idCat = null) {
     const i = cMo++;
+    const tbody = document.getElementById('body-mo');
     const tr = document.createElement('tr');
     tr.innerHTML = `
+        ${HTML_CELDA_ARRASTRE}
         <td>
             <input type="hidden" name="items_mo[${i}][id_catalogo_mo]" value="${idCat || ''}">
             <input type="text" name="items_mo[${i}][descripcion]"
-                   class="form-control form-control-sm" value="${desc}" placeholder="Descripción..." required>
+                   class="form-control form-control-sm inp-desc-item" placeholder="Descripción..." required>
         </td>
         <td>
             <div class="input-group input-group-sm">
@@ -493,11 +499,10 @@ function agregarMO(desc = '', precio = 0, idCat = null) {
                        value="${precio}" min="0" step="1" oninput="recalcular()" required>
             </div>
         </td>
-        <td>
-            <button type="button" class="btn btn-sm btn-ghost-danger"
-                    onclick="this.closest('tr').remove(); recalcular()"><x-icon name="x" /></button>
-        </td>`;
-    document.getElementById('body-mo').appendChild(tr);
+        ${HTML_CELDA_ACCIONES}`;
+    tr.querySelector('.inp-desc-item').value = desc;
+    tbody.appendChild(tr);
+    actualizarBotonesOrden(tbody);
     recalcular();
 }
 
@@ -546,12 +551,14 @@ document.addEventListener('click', e => {
 function agregarRTO(desc = '', unidades = 1, unitario = 0, idCat = null) {
     const i = cRto++;
     const total = Math.round(unidades * unitario);
+    const tbody = document.getElementById('body-rto');
     const tr = document.createElement('tr');
     tr.innerHTML = `
+        ${HTML_CELDA_ARRASTRE}
         <td>
             <input type="hidden" name="items_repuesto[${i}][id_catalogo_repuesto]" value="${idCat || ''}">
             <input type="text" name="items_repuesto[${i}][descripcion]"
-                   class="form-control form-control-sm" value="${desc}" placeholder="Descripción..." required>
+                   class="form-control form-control-sm inp-desc-item" placeholder="Descripción..." required>
         </td>
         <td>
             <input type="number" name="items_repuesto[${i}][unidades]"
@@ -574,11 +581,10 @@ function agregarRTO(desc = '', unidades = 1, unitario = 0, idCat = null) {
                        value="${total}" min="0" step="1" oninput="recalcular()">
             </div>
         </td>
-        <td>
-            <button type="button" class="btn btn-sm btn-ghost-danger"
-                    onclick="this.closest('tr').remove(); recalcular()"><x-icon name="x" /></button>
-        </td>`;
-    document.getElementById('body-rto').appendChild(tr);
+        ${HTML_CELDA_ACCIONES}`;
+    tr.querySelector('.inp-desc-item').value = desc;
+    tbody.appendChild(tr);
+    actualizarBotonesOrden(tbody);
     recalcular();
 }
 
@@ -635,12 +641,14 @@ document.addEventListener('click', e => {
 function agregarInsumo(idInsumo = null, desc = '', cantidad = 1, precioVenta = 0, unidad = '') {
     const i = cIns++;
     const total = Math.round(cantidad * precioVenta);
+    const tbody = document.getElementById('body-ins');
     const tr = document.createElement('tr');
     tr.innerHTML = `
+        ${HTML_CELDA_ARRASTRE}
         <td>
             <input type="hidden" name="items_insumo[${i}][id_insumo]" value="${idInsumo || ''}">
             <input type="text" name="items_insumo[${i}][descripcion]"
-                   class="form-control form-control-sm" value="${desc}" placeholder="Descripción..." required>
+                   class="form-control form-control-sm inp-desc-item" placeholder="Descripción..." required>
         </td>
         <td>
             <input type="number" name="items_insumo[${i}][cantidad]"
@@ -667,11 +675,10 @@ function agregarInsumo(idInsumo = null, desc = '', cantidad = 1, precioVenta = 0
                        value="${total}" min="0" step="1" oninput="recalcular()">
             </div>
         </td>
-        <td>
-            <button type="button" class="btn btn-sm btn-ghost-danger"
-                    onclick="this.closest('tr').remove(); recalcular()"><x-icon name="x" /></button>
-        </td>`;
-    document.getElementById('body-ins').appendChild(tr);
+        ${HTML_CELDA_ACCIONES}`;
+    tr.querySelector('.inp-desc-item').value = desc;
+    tbody.appendChild(tr);
+    actualizarBotonesOrden(tbody);
     recalcular();
 }
 
@@ -686,6 +693,10 @@ function actualizarTotalIns(input) {
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
+    inicializarReordenTabla('body-mo');
+    inicializarReordenTabla('body-rto');
+    inicializarReordenTabla('body-ins');
+
     ITEMS_MO_EDIT.forEach(it  => agregarMO(it.descripcion, it.precio, it.id_catalogo_mo));
     ITEMS_RTO_EDIT.forEach(it => agregarRTO(it.descripcion, it.unidades, it.precio_unitario, it.id_catalogo_repuesto));
     ITEMS_INS_EDIT.forEach(it => agregarInsumo(it.id_insumo, it.descripcion, it.cantidad, it.precio_venta, it.unidad_medida));

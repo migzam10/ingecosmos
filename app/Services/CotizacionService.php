@@ -268,16 +268,19 @@ class CotizacionService
     {
         // Un ítem se guarda si tiene descripción, aunque su valor sea 0
         // (aparece en la cotización en 0 y simplemente no suma).
+        $ordenMo = 1;
         foreach ($data['items_mo'] ?? [] as $item) {
             if (empty($item['descripcion'])) continue;
             ItemCotizacionMo::create([
                 'id_cotizacion'  => $cot->id,
+                'orden'          => $ordenMo++,
                 'id_catalogo_mo' => $item['id_catalogo_mo'] ?? null,
                 'descripcion'    => $item['descripcion'],
                 'precio'         => max(0, (float) ($item['precio'] ?? 0)),
             ]);
         }
 
+        $ordenRto = 1;
         foreach ($data['items_repuesto'] ?? [] as $item) {
             if (empty($item['descripcion'])) continue;
             $unidades = max(0.01, (float)($item['unidades']        ?? 1));
@@ -285,6 +288,7 @@ class CotizacionService
             $pTotal   = max(0, (float)($item['precio_total'] ?? round($unidades * $unitario)));
             ItemCotizacionRepuesto::create([
                 'id_cotizacion'        => $cot->id,
+                'orden'                => $ordenRto++,
                 'id_catalogo_repuesto' => $item['id_catalogo_repuesto'] ?? null,
                 'descripcion'          => $item['descripcion'],
                 'unidades'             => $unidades,
@@ -294,6 +298,7 @@ class CotizacionService
         }
 
         if (!$skipInsumos) {
+            $ordenIns = 1;
             foreach ($data['items_insumo'] ?? [] as $item) {
                 if (empty($item['descripcion'])) continue;
                 $cantidad = max(0.01, (float)($item['cantidad']     ?? 1));
@@ -301,6 +306,7 @@ class CotizacionService
                 $pTotal   = max(0, (float)($item['precio_total'] ?? round($cantidad * $pventa)));
                 ItemCotizacionInsumo::create([
                     'id_cotizacion'       => $cot->id,
+                    'orden'               => $ordenIns++,
                     'id_insumo'           => $item['id_insumo'] ?? null,
                     'descripcion'         => $item['descripcion'],
                     'cantidad_solicitada' => $cantidad,
@@ -330,6 +336,7 @@ class CotizacionService
         // Recargar existentes tras la limpieza
         $existentes = $cot->itemsInsumo()->get()->keyBy('id_insumo');
 
+        $orden = 1;
         foreach ($nuevos as $item) {
             $idInsumo = isset($item['id_insumo']) ? (int) $item['id_insumo'] : null;
             $cantidad  = max(0.01, (float)($item['cantidad']     ?? 1));
@@ -339,6 +346,7 @@ class CotizacionService
             if ($idInsumo && $existentes->has($idInsumo)) {
                 // UPDATE en lugar de delete+insert — preserva el id y el FK en salidas
                 $existentes[$idInsumo]->update([
+                    'orden'               => $orden++,
                     'descripcion'         => $item['descripcion'],
                     'cantidad_solicitada' => $cantidad,
                     'precio_venta'        => $pventa,
@@ -347,6 +355,7 @@ class CotizacionService
             } else {
                 ItemCotizacionInsumo::create([
                     'id_cotizacion'       => $cot->id,
+                    'orden'               => $orden++,
                     'id_insumo'           => $idInsumo,
                     'descripcion'         => $item['descripcion'],
                     'cantidad_solicitada' => $cantidad,

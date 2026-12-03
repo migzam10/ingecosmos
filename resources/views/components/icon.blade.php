@@ -25,7 +25,9 @@ $paths = match($name) {
     'truck'          => '<circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /><path d="M5 17h-2v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2" /><path d="M9 17h6" />',
     'tool'           => '<path d="M7 10h-3l-1 -2l1 -2h3" /><path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5" />',
     'ban'            => '<circle cx="12" cy="12" r="9" /><path d="M5.7 5.7l12.6 12.6" />',
+    'chevron-up'     => '<path d="M6 15l6 -6l6 6" />',
     'chevron-down'   => '<path d="M6 9l6 6l6 -6" />',
+    'grip-vertical'  => '<circle cx="9" cy="5" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="19" r="1" />',
     'trash'          => '<path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />',
     default          => '',
 };

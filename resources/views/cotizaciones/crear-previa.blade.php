@@ -144,15 +144,15 @@
                 </div>
                 <div id="resultados-mo" class="list-group mt-1" style="display:none; max-height:200px; overflow-y:auto;"></div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body p-0 table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
-                        <tr><th>Descripción</th><th style="width:160px" class="text-end">Precio</th><th style="width:40px"></th></tr>
+                        <tr><th style="width:28px"></th><th>Descripción</th><th style="width:160px" class="text-end">Precio</th><th style="width:96px"></th></tr>
                     </thead>
                     <tbody id="body-mo"></tbody>
                     <tfoot>
                         <tr class="table-light">
-                            <td class="text-end fw-bold">Subtotal MO</td>
+                            <td colspan="2" class="text-end fw-bold">Subtotal MO</td>
                             <td class="text-end fw-bold" id="subtotal-mo-display">$ 0</td>
                             <td></td>
                         </tr>
@@ -174,21 +174,22 @@
                 </div>
                 <div id="resultados-rto" class="list-group mt-1" style="display:none; max-height:200px; overflow-y:auto;"></div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body p-0 table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th style="width:28px"></th>
                             <th>Descripción</th>
                             <th style="width:80px" class="text-end">Und</th>
                             <th style="width:130px" class="text-end">P. Unitario</th>
                             <th style="width:130px" class="text-end">Total</th>
-                            <th style="width:40px"></th>
+                            <th style="width:96px"></th>
                         </tr>
                     </thead>
                     <tbody id="body-rto"></tbody>
                     <tfoot>
                         <tr class="table-light">
-                            <td colspan="3" class="text-end fw-bold">Subtotal Repuestos</td>
+                            <td colspan="4" class="text-end fw-bold">Subtotal Repuestos</td>
                             <td class="text-end fw-bold" id="subtotal-rto-display">$ 0</td>
                             <td></td>
                         </tr>
@@ -209,22 +210,23 @@
                 </div>
                 <div id="resultados-ins" class="list-group mt-1" style="display:none; max-height:200px; overflow-y:auto;"></div>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body p-0 table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th style="width:28px"></th>
                             <th>Descripción</th>
                             <th style="width:80px" class="text-end">Cantidad</th>
                             <th style="width:80px" class="text-center">Unidad</th>
                             <th style="width:130px" class="text-end">P. Venta</th>
                             <th style="width:130px" class="text-end">Total</th>
-                            <th style="width:40px"></th>
+                            <th style="width:96px"></th>
                         </tr>
                     </thead>
                     <tbody id="body-ins"></tbody>
                     <tfoot>
                         <tr class="table-light">
-                            <td colspan="4" class="text-end fw-bold">Subtotal Insumos</td>
+                            <td colspan="5" class="text-end fw-bold">Subtotal Insumos</td>
                             <td class="text-end fw-bold" id="subtotal-ins-display">$ 0</td>
                             <td></td>
                         </tr>
@@ -328,6 +330,7 @@
 @endsection
 
 @push('scripts')
+@include('cotizaciones._reorden-items')
 <script>
 const URL_MO      = '{{ route("api.catalogo-mo") }}';
 const URL_RTO     = '{{ route("api.catalogo-repuestos") }}';
@@ -517,17 +520,23 @@ document.addEventListener('click', e => {
 
 function agregarMO(desc='', precio=0, idCat=null) {
     const i = cMo++;
+    const tbody = document.getElementById('body-mo');
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><input type="hidden" name="items_mo[${i}][id_catalogo_mo]" value="${idCat||''}"><input type="text" name="items_mo[${i}][descripcion]" class="form-control form-control-sm" value="${desc}" placeholder="Descripción..." required></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_mo[${i}][precio]" class="form-control text-end inp-precio-mo" value="${precio}" min="0" step="1" oninput="recalcular()" required></div></td><td><button type="button" class="btn btn-sm btn-ghost-danger" onclick="this.closest('tr').remove();recalcular()"><x-icon name="x" /></button></td>`;
-    document.getElementById('body-mo').appendChild(tr);
+    tr.innerHTML = `${HTML_CELDA_ARRASTRE}<td><input type="hidden" name="items_mo[${i}][id_catalogo_mo]" value="${idCat||''}"><input type="text" name="items_mo[${i}][descripcion]" class="form-control form-control-sm inp-desc-item" placeholder="Descripción..." required></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_mo[${i}][precio]" class="form-control text-end inp-precio-mo" value="${precio}" min="0" step="1" oninput="recalcular()" required></div></td>${HTML_CELDA_ACCIONES}`;
+    tr.querySelector('.inp-desc-item').value = desc;
+    tbody.appendChild(tr);
+    actualizarBotonesOrden(tbody);
     recalcular();
 }
 function agregarRTO(desc='', unidades=1, unitario=0, idCat=null) {
     const i = cRto++;
     const total = Math.round(unidades * unitario);
+    const tbody = document.getElementById('body-rto');
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><input type="hidden" name="items_repuesto[${i}][id_catalogo_repuesto]" value="${idCat||''}"><input type="text" name="items_repuesto[${i}][descripcion]" class="form-control form-control-sm" value="${desc}" placeholder="Descripción..." required></td><td><input type="number" name="items_repuesto[${i}][unidades]" class="form-control form-control-sm text-end inp-und-rto" value="${unidades}" min="0.01" step="0.01" oninput="actualizarTotalRto(this)"></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_repuesto[${i}][precio_unitario]" class="form-control text-end inp-unit-rto" value="${unitario}" min="0" step="1" oninput="actualizarTotalRto(this)"></div></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_repuesto[${i}][precio_total]" class="form-control text-end inp-total-rto" value="${total}" min="0" step="1" oninput="recalcular()"></div></td><td><button type="button" class="btn btn-sm btn-ghost-danger" onclick="this.closest('tr').remove();recalcular()"><x-icon name="x" /></button></td>`;
-    document.getElementById('body-rto').appendChild(tr);
+    tr.innerHTML = `${HTML_CELDA_ARRASTRE}<td><input type="hidden" name="items_repuesto[${i}][id_catalogo_repuesto]" value="${idCat||''}"><input type="text" name="items_repuesto[${i}][descripcion]" class="form-control form-control-sm inp-desc-item" placeholder="Descripción..." required></td><td><input type="number" name="items_repuesto[${i}][unidades]" class="form-control form-control-sm text-end inp-und-rto" value="${unidades}" min="0.01" step="0.01" oninput="actualizarTotalRto(this)"></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_repuesto[${i}][precio_unitario]" class="form-control text-end inp-unit-rto" value="${unitario}" min="0" step="1" oninput="actualizarTotalRto(this)"></div></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_repuesto[${i}][precio_total]" class="form-control text-end inp-total-rto" value="${total}" min="0" step="1" oninput="recalcular()"></div></td>${HTML_CELDA_ACCIONES}`;
+    tr.querySelector('.inp-desc-item').value = desc;
+    tbody.appendChild(tr);
+    actualizarBotonesOrden(tbody);
     recalcular();
 }
 function actualizarTotalRto(input) {
@@ -540,9 +549,12 @@ function actualizarTotalRto(input) {
 function agregarInsumo(idInsumo=null, desc='', cantidad=1, precioVenta=0, unidad='') {
     const i = cIns++;
     const total = Math.round(cantidad * precioVenta);
+    const tbody = document.getElementById('body-ins');
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><input type="hidden" name="items_insumo[${i}][id_insumo]" value="${idInsumo||''}"><input type="text" name="items_insumo[${i}][descripcion]" class="form-control form-control-sm" value="${desc}" placeholder="Descripción..." required></td><td><input type="number" name="items_insumo[${i}][cantidad]" class="form-control form-control-sm text-end inp-cant-ins" value="${cantidad}" min="0.01" step="0.01" oninput="actualizarTotalIns(this)"></td><td class="text-center text-muted small"><input type="hidden" name="items_insumo[${i}][unidad_medida]" value="${unidad}">${unidad}</td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_insumo[${i}][precio_venta]" class="form-control text-end inp-pv-ins" value="${precioVenta}" min="0" step="1" oninput="actualizarTotalIns(this)"></div></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_insumo[${i}][precio_total]" class="form-control text-end inp-total-ins" value="${total}" min="0" step="1" oninput="recalcular()"></div></td><td><button type="button" class="btn btn-sm btn-ghost-danger" onclick="this.closest('tr').remove();recalcular()"><x-icon name="x" /></button></td>`;
-    document.getElementById('body-ins').appendChild(tr);
+    tr.innerHTML = `${HTML_CELDA_ARRASTRE}<td><input type="hidden" name="items_insumo[${i}][id_insumo]" value="${idInsumo||''}"><input type="text" name="items_insumo[${i}][descripcion]" class="form-control form-control-sm inp-desc-item" placeholder="Descripción..." required></td><td><input type="number" name="items_insumo[${i}][cantidad]" class="form-control form-control-sm text-end inp-cant-ins" value="${cantidad}" min="0.01" step="0.01" oninput="actualizarTotalIns(this)"></td><td class="text-center text-muted small"><input type="hidden" name="items_insumo[${i}][unidad_medida]" value="${unidad}">${unidad}</td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_insumo[${i}][precio_venta]" class="form-control text-end inp-pv-ins" value="${precioVenta}" min="0" step="1" oninput="actualizarTotalIns(this)"></div></td><td><div class="input-group input-group-sm"><span class="input-group-text">$</span><input type="number" name="items_insumo[${i}][precio_total]" class="form-control text-end inp-total-ins" value="${total}" min="0" step="1" oninput="recalcular()"></div></td>${HTML_CELDA_ACCIONES}`;
+    tr.querySelector('.inp-desc-item').value = desc;
+    tbody.appendChild(tr);
+    actualizarBotonesOrden(tbody);
     recalcular();
 }
 function actualizarTotalIns(input) {
@@ -627,6 +639,10 @@ document.getElementById('inp-cedula-cli').addEventListener('input', function () 
 });
 
 document.addEventListener('DOMContentLoaded', function () {
+    inicializarReordenTabla('body-mo');
+    inicializarReordenTabla('body-rto');
+    inicializarReordenTabla('body-ins');
+
     ITEMS_MO_EDIT.forEach(it  => agregarMO(it.descripcion, it.precio, it.id_catalogo_mo));
     ITEMS_RTO_EDIT.forEach(it => agregarRTO(it.descripcion, it.unidades, it.precio_unitario, it.id_catalogo_repuesto));
     ITEMS_INS_EDIT.forEach(it => agregarInsumo(it.id_insumo, it.descripcion, it.cantidad, it.precio_venta, it.unidad_medida));

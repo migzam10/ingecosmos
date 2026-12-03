@@ -9,7 +9,7 @@ class ItemCotizacionRepuesto extends Model
     protected $table = 'items_cotizacion_repuesto';
 
     protected $fillable = [
-        'id_cotizacion', 'id_catalogo_repuesto',
+        'id_cotizacion', 'orden', 'id_catalogo_repuesto',
         'descripcion', 'unidades', 'precio_unitario', 'precio_total',
     ];
 

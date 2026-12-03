@@ -51,7 +51,9 @@ class Cotizacion extends Model
 
     public function itemsMo()
     {
-        return $this->hasMany(ItemCotizacionMo::class, 'id_cotizacion');
+        return $this->hasMany(ItemCotizacionMo::class, 'id_cotizacion')
+            ->orderBy('orden')
+            ->orderBy('id');
     }
 
     public function itemsSuministro()
@@ -61,12 +63,16 @@ class Cotizacion extends Model
 
     public function itemsRepuesto()
     {
-        return $this->hasMany(ItemCotizacionRepuesto::class, 'id_cotizacion');
+        return $this->hasMany(ItemCotizacionRepuesto::class, 'id_cotizacion')
+            ->orderBy('orden')
+            ->orderBy('id');
     }
 
     public function itemsInsumo()
     {
-        return $this->hasMany(ItemCotizacionInsumo::class, 'id_cotizacion');
+        return $this->hasMany(ItemCotizacionInsumo::class, 'id_cotizacion')
+            ->orderBy('orden')
+            ->orderBy('id');
     }
 
     public function clientePrevia()

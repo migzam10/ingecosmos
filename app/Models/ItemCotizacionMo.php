@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ItemCotizacionMo extends Model
 {
     protected $table = 'items_cotizacion_mo';
-    protected $fillable = ['id_cotizacion', 'id_catalogo_mo', 'descripcion', 'precio'];
+    protected $fillable = ['id_cotizacion', 'orden', 'id_catalogo_mo', 'descripcion', 'precio'];
 
     public function cotizacion()
     {

@@ -5,7 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 class ItemCotizacionInsumo extends Model
 {
     protected $table = 'items_cotizacion_insumo';
-    protected $fillable = ['id_cotizacion', 'id_insumo', 'descripcion', 'cantidad_solicitada', 'precio_venta', 'precio_total'];
+    protected $fillable = ['id_cotizacion', 'orden', 'id_insumo', 'descripcion', 'cantidad_solicitada', 'precio_venta', 'precio_total'];
 
     protected function casts(): array
     {
