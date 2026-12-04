@@ -29,7 +29,7 @@
 @endphp
 
 <div class="titulo">CONTRATISTAS INDEPENDIENTES</div>
-<div class="subtitulo">{{ $meses[$mes] }} de {{ $anio }}</div>
+<div class="subtitulo">{{ $meses[$mes] }} de {{ $anio }} — {{ $etiquetaPeriodo ?? 'Mes completo' }}</div>
 
 <table class="planilla">
     <thead>

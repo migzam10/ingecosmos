@@ -9,6 +9,7 @@ use App\Models\Tecnico;
 use App\Models\TrabajoTecnico;
 use App\Services\LiquidacionService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -257,24 +258,28 @@ class LiquidacionController extends Controller
         return $pdf->stream("liquidacion-{$tecnico->nombre}-{$meses[$mes]}-{$anio}.pdf");
     }
 
-    // Planilla mensual de contratistas (todos los técnicos + deducciones)
+    // Planilla mensual/quincenal de contratistas (todos los técnicos + deducciones)
     public function planilla(Request $request)
     {
         $mes  = (int) $request->get('mes',  now()->month);
         $anio = (int) $request->get('anio', now()->year);
+        [$periodo, $etiquetaPeriodo, $ultimoDia] = $this->resolverPeriodoPlanilla($request, $mes, $anio);
 
-        $resumen     = $this->service->resumenMensual($mes, $anio);
+        $resumen     = $this->service->resumenMensual($mes, $anio, $periodo);
         $deducciones = PagoTecnico::DEDUCCIONES;
 
-        return view('liquidacion.planilla', compact('resumen', 'deducciones', 'mes', 'anio'));
+        return view('liquidacion.planilla', compact(
+            'resumen', 'deducciones', 'mes', 'anio', 'periodo', 'etiquetaPeriodo', 'ultimoDia'
+        ));
     }
 
     public function planillaPdf(Request $request)
     {
         $mes  = (int) $request->get('mes',  now()->month);
         $anio = (int) $request->get('anio', now()->year);
+        [$periodo, $etiquetaPeriodo, $ultimoDia] = $this->resolverPeriodoPlanilla($request, $mes, $anio);
 
-        $resumen     = $this->service->resumenMensual($mes, $anio);
+        $resumen     = $this->service->resumenMensual($mes, $anio, $periodo);
         $deducciones = PagoTecnico::DEDUCCIONES;
 
         $meses = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -282,9 +287,36 @@ class LiquidacionController extends Controller
 
         $config = ConfiguracionLiquidacion::getActual();
 
-        $pdf = Pdf::loadView('liquidacion.planilla-pdf', compact('resumen', 'deducciones', 'meses', 'mes', 'anio', 'config'))
-            ->setPaper('letter', 'landscape');
+        $sufijo = match($periodo) {
+            'q1'    => '-1-al-15',
+            'q2'    => "-16-al-{$ultimoDia}",
+            default => '',
+        };
 
-        return $pdf->stream("planilla-contratistas-{$meses[$mes]}-{$anio}.pdf");
+        $pdf = Pdf::loadView('liquidacion.planilla-pdf', compact(
+            'resumen', 'deducciones', 'meses', 'mes', 'anio', 'periodo', 'etiquetaPeriodo', 'config'
+        ))->setPaper('letter', 'landscape');
+
+        return $pdf->stream("planilla-contratistas-{$meses[$mes]}-{$anio}{$sufijo}.pdf");
+    }
+
+    /**
+     * Normaliza el período solicitado para la planilla y devuelve [periodo, etiqueta, ultimoDiaDelMes].
+     */
+    private function resolverPeriodoPlanilla(Request $request, int $mes, int $anio): array
+    {
+        $periodo = $request->get('periodo', 'completo');
+        if (!in_array($periodo, ['q1', 'q2', 'completo'], true)) {
+            $periodo = 'completo';
+        }
+
+        $ultimoDia = Carbon::create($anio, $mes, 1)->endOfMonth()->day;
+        $etiqueta  = match($periodo) {
+            'q1'    => '1ª Quincena (1 al 15)',
+            'q2'    => "2ª Quincena (16 al {$ultimoDia})",
+            default => "Mes completo (1 al {$ultimoDia})",
+        };
+
+        return [$periodo, $etiqueta, $ultimoDia];
     }
 }
