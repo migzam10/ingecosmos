@@ -28,7 +28,10 @@
          border-bottom: 1px solid #dcdae8; }
     table.items td { padding: 5px 7px; border-bottom: 1px solid #f0f1f3; }
     table.items tbody tr:nth-child(even) td { background: #fbfbfc; }
-    .text-right { text-align: right; }
+    .text-right, table.items th.text-right, table.items td.text-right { text-align: right; }
+    .text-center, table.items th.text-center, table.items td.text-center { text-align: center; }
+    table.items th.col-num, table.items td.col-num { width: 28px; text-align: center; }
+    table.items td.col-num { color: #6b7280; }
     .subtotal-row td { background: #f0f0f7 !important; font-weight: bold; border-top: 1.5px solid #c9c7dd; }
 
     .resumen-wrap { margin-top: 16px; clear: both; }
@@ -203,11 +206,12 @@
 <h2>Mano de Obra</h2>
 <table class="items">
     <thead>
-        <tr><th>Descripción</th><th class="text-right" style="width:130px">Precio</th></tr>
+        <tr><th class="col-num">#</th><th>Descripción</th><th class="text-right" style="width:130px">Precio</th></tr>
     </thead>
     <tbody>
         @foreach($cotizacion->itemsMo as $item)
         <tr>
+            <td class="col-num">{{ $loop->iteration }}</td>
             <td>{{ $item->descripcion }}</td>
             <td class="text-right">$ {{ number_format($item->precio, 0, ',', '.') }}</td>
         </tr>
@@ -215,7 +219,7 @@
     </tbody>
     <tfoot>
         <tr class="subtotal-row">
-            <td class="text-right">Subtotal Mano de Obra</td>
+            <td colspan="2" class="text-right">Subtotal Mano de Obra</td>
             <td class="text-right">$ {{ number_format($cotizacion->subtotal_mo, 0, ',', '.') }}</td>
         </tr>
     </tfoot>
@@ -228,6 +232,7 @@
 <table class="items">
     <thead>
         <tr>
+            <th class="col-num">#</th>
             <th>Descripción</th>
             <th class="text-right" style="width:60px">Und</th>
             <th class="text-right" style="width:110px">P. Unitario</th>
@@ -237,6 +242,7 @@
     <tbody>
         @foreach($cotizacion->itemsRepuesto as $item)
         <tr>
+            <td class="col-num">{{ $loop->iteration }}</td>
             <td>{{ $item->descripcion }}</td>
             <td class="text-right">{{ number_format($item->unidades, 2) }}</td>
             <td class="text-right">$ {{ number_format($item->precio_unitario, 0, ',', '.') }}</td>
@@ -246,7 +252,7 @@
     </tbody>
     <tfoot>
         <tr class="subtotal-row">
-            <td colspan="3" class="text-right">Subtotal Repuestos</td>
+            <td colspan="4" class="text-right">Subtotal Repuestos</td>
             <td class="text-right">$ {{ number_format($cotizacion->subtotal_rto, 0, ',', '.') }}</td>
         </tr>
     </tfoot>
@@ -259,9 +265,10 @@
 <table class="items">
     <thead>
         <tr>
+            <th class="col-num">#</th>
             <th>Descripción</th>
             <th class="text-right" style="width:60px">Cant.</th>
-            <th style="width:60px">Unidad</th>
+            <th class="text-center" style="width:60px">Unidad</th>
             <th class="text-right" style="width:110px">P. Venta</th>
             <th class="text-right" style="width:130px">Total</th>
         </tr>
@@ -269,9 +276,10 @@
     <tbody>
         @foreach($cotizacion->itemsInsumo as $item)
         <tr>
+            <td class="col-num">{{ $loop->iteration }}</td>
             <td>{{ $item->descripcion }}</td>
             <td class="text-right">{{ number_format($item->cantidad_solicitada, 2) }}</td>
-            <td>{{ $item->insumo?->unidad_medida }}</td>
+            <td class="text-center">{{ $item->insumo?->unidad_medida }}</td>
             <td class="text-right">$ {{ number_format($item->precio_venta, 0, ',', '.') }}</td>
             <td class="text-right">$ {{ number_format($item->precio_total, 0, ',', '.') }}</td>
         </tr>
@@ -279,7 +287,7 @@
     </tbody>
     <tfoot>
         <tr class="subtotal-row">
-            <td colspan="4" class="text-right">Subtotal Insumos</td>
+            <td colspan="5" class="text-right">Subtotal Insumos</td>
             <td class="text-right">$ {{ number_format($cotizacion->subtotal_insumos, 0, ',', '.') }}</td>
         </tr>
     </tfoot>
@@ -292,6 +300,7 @@
 <table class="items">
     <thead>
         <tr>
+            <th class="col-num">#</th>
             <th>Descripción</th>
             <th class="text-right" style="width:110px">Costo</th>
             <th class="text-right" style="width:130px">Precio al cliente</th>
@@ -300,6 +309,7 @@
     <tbody>
         @foreach($cotizacion->itemsSuministro as $item)
         <tr>
+            <td class="col-num">{{ $loop->iteration }}</td>
             <td>{{ $item->descripcion }}</td>
             <td class="text-right">$ {{ number_format($item->costo, 0, ',', '.') }}</td>
             <td class="text-right">$ {{ number_format($item->precio, 0, ',', '.') }}</td>
@@ -308,7 +318,7 @@
     </tbody>
     <tfoot>
         <tr class="subtotal-row">
-            <td colspan="2" class="text-right">Subtotal Insumos</td>
+            <td colspan="3" class="text-right">Subtotal Insumos</td>
             <td class="text-right">$ {{ number_format($cotizacion->subtotal_suministros, 0, ',', '.') }}</td>
         </tr>
     </tfoot>
