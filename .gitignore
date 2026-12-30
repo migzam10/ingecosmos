@@ -29,3 +29,4 @@ MANUAL_USUARIO.md
 *.sql
 **/.DS_Store
 .DS_Store
+/cap-errores/

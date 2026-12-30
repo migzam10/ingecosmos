@@ -340,6 +340,28 @@
 
     {{-- CONTENIDO PRINCIPAL --}}
     <div class="page-wrapper">
+        {{-- AVISO DE PAGO / VENCIMIENTO (visible para todos excepto técnicos) --}}
+        @php
+            $__billingStatus  = $appBilling['status'] ?? null;
+            $__billingMsg     = $appBilling['message'] ?? null;
+            $__rolesBanner    = Auth::user()?->roles ?? [];
+            $__esSoloTecnico  = count($__rolesBanner) === 1 && ($__rolesBanner[0] ?? null) === 'TECNICO';
+            $__mostrarBilling = Auth::check()
+                && !$__esSoloTecnico
+                && !empty($appBilling['active'])
+                && in_array($__billingStatus, ['upcoming', 'due_today', 'overdue'], true)
+                && !empty($__billingMsg);
+            $__billingEsRojo  = in_array($__billingStatus, ['due_today', 'overdue'], true);
+        @endphp
+        @if($__mostrarBilling)
+        <div class="d-print-none {{ $__billingEsRojo ? 'bg-danger' : 'bg-success' }} text-white py-2 px-3">
+            <div class="container-xl d-flex align-items-center justify-content-center gap-2 text-center fw-medium small">
+                <x-icon :name="$__billingEsRojo ? 'alert-triangle' : 'check'" size="16" />
+                <span>{{ $__billingMsg }}</span>
+            </div>
+        </div>
+        @endif
+
         {{-- HEADER DE PÁGINA --}}
         @hasSection('page_title')
         <div class="page-header d-print-none">

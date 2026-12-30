@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckAppStatus
@@ -19,12 +20,12 @@ class CheckAppStatus
             return $next($request);
         }
 
-        $habilitada = Cache::remember('remote_app_status', 300, function () {
+        $status = Cache::remember('remote_app_status_v2', 300, function () {
             $url = config('services.killswitch.url');
             $key = config('services.killswitch.key');
 
             if (!$url || !$key) {
-                return true; // Sin configurar → asumir habilitada
+                return ['enabled' => true, 'billing' => null]; // Sin configurar → asumir habilitada
             }
 
             try {
@@ -33,18 +34,24 @@ class CheckAppStatus
                     ->get($url);
 
                 if ($response->successful()) {
-                    return (bool) $response->json('enabled', true);
+                    $billing = $response->json('billing');
+                    return [
+                        'enabled' => (bool) $response->json('enabled', true),
+                        'billing' => is_array($billing) ? $billing : null,
+                    ];
                 }
             } catch (\Exception) {
                 // Error de red → no bloquear la app
             }
 
-            return true;
+            return ['enabled' => true, 'billing' => null];
         });
 
-        if (!$habilitada) {
+        if (!($status['enabled'] ?? true)) {
             return redirect()->route('app.deshabilitada');
         }
+
+        View::share('appBilling', $status['billing'] ?? null);
 
         return $next($request);
     }
